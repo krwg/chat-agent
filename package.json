@@ -1,6 +1,6 @@
 {
   "name": "chat-agent",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "private": true,
   "description": "Metrika external processing: Chat Agent",
   "scripts": {

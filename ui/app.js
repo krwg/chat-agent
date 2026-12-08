@@ -1,6 +1,6 @@
 /* global mepHost */
 
-const APP_VERSION = '0.1.7';
+const APP_VERSION = '0.1.8';
 
 function svgIcon(d) {
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
@@ -189,16 +189,17 @@ const I18N = {
     saved: 'Сохранено',
     close: 'Закрыть',
     loadCatalog: 'Подгрузить каталог',
-    pasteList: 'Вставить список',
     send: 'Отправить',
     changes: 'Изменения',
     dockHint: 'Во вкладку',
     apply: 'Применить',
     selectAll: 'Все',
-    proposalEmpty: 'Пока пусто. Агент подготовит proposal.',
+    proposalEmpty: 'Пока пусто. Агент подготовит предложение изменений.',
     emptyTitle: 'Новый чат',
     emptyHint: 'Подтяните каталог или опишите задачу — модель сама найдёт нужное через tools.',
-    promptPh: 'Создай товар, поправь названия, перемести остаток… Запись в БД — только после «Применить».',
+    promptPh: 'Создай товар, поправь названия, перемести остаток… Можно вставить текстовый список позиций. Запись в БД — только после «Применить».',
+    journalOpen: 'Открыть в Изменениях',
+    pasteDetected: (n) => `Распознан список: ${n} позиций → Изменения`,
     rename: 'Переименовать',
     pin: 'Закрепить',
     unpin: 'Открепить',
@@ -211,31 +212,20 @@ const I18N = {
     confirmDelete: 'Удалить этот чат?',
     readingCatalog: 'Читаю каталог…',
     needSettings: 'Заполните Base URL, модель и API key',
-    welcome: 'Чат Агент 0.1.7. Поиск по БД через tools; запись только после «Применить».',
+    welcome: 'Чат Агент. Поиск по БД через tools; запись только после «Применить».',
     catalogLoaded: (i, c, l) => `Каталог: ${i} товаров, ${c} категорий, ${l} адресов`,
-    toolsReady: (c, l) => `Tools готовы · категорий ${c}, адресов ${l} (поиск по запросу)`,
+    toolsReady: (c, l, m) => `Tools готовы · категорий ${c}, адресов ${l}, с min_stock>0: ${m}`,
     applied: (i, c, m, s) => `Применено: позиций ${i || 0}, категорий ${c || 0}, перемещений ${m || 0}, склад ${s || 0}`,
     chatFallback: 'Чат',
     journal: 'Журнал',
     rollback: 'Откатить последнее',
     journalEmpty: 'Пока нет применений',
-    pasteTitle: 'Вставить список',
-    pasteHint: 'По одной позиции на строку. Цены игнорируются.',
-    pasteMake: 'Собрать proposal',
     orgRules: 'Наши соглашения',
     orgRulesPh: 'SKU: UPPER-CASE, названия с заглавной, категория обязательна…',
     orgRulesHint: 'Формат SKU, регистр названий, обязательные поля — подмешивается в системный промпт.',
-    toolMode: 'Режим инструментов',
-    toolAuto: 'Авто (tools → fallback)',
-    toolForce: 'Только tools',
-    toolDump: 'Каталог в контекст',
-    localPresets: 'Локальные пресеты',
-    privacyTitle: 'Что уходит провайдеру',
-    privacyMsg: 'Текст чата и ответы tools (имена, SKU, остатки, категории). Цены и фото не отправляются. Ключ API — только на ваш endpoint.',
-    privacyLocal: 'Локальный endpoint: данные не покидают машину, если модель крутится у вас.',
     noOpsSelected: 'Выберите хотя бы одну операцию',
-    rolledBack: 'Откат подготовлен в Changes — проверьте и примените',
-    validateRetry: 'Исправляю proposal…',
+    rolledBack: 'Откат в панели Изменения — проверьте и примените',
+    validateRetry: 'Исправляю предложение…',
   },
   en: {
     newChat: 'New chat',
@@ -256,16 +246,17 @@ const I18N = {
     saved: 'Saved',
     close: 'Close',
     loadCatalog: 'Load catalog',
-    pasteList: 'Paste list',
     send: 'Send',
     changes: 'Changes',
     dockHint: 'To tab',
     apply: 'Apply',
     selectAll: 'All',
-    proposalEmpty: 'Empty for now. The agent will prepare a proposal.',
+    proposalEmpty: 'Nothing here yet. The agent will prepare a change proposal.',
     emptyTitle: 'New chat',
     emptyHint: 'Load the catalog or describe the task — the model can search via tools.',
-    promptPh: 'Create an item, fix names, move stock… DB write only after Apply.',
+    promptPh: 'Create an item, fix names, move stock… You can paste a plain text item list. DB write only after Apply.',
+    journalOpen: 'Open in Changes',
+    pasteDetected: (n) => `Detected list: ${n} items → Changes`,
     rename: 'Rename',
     pin: 'Pin',
     unpin: 'Unpin',
@@ -278,30 +269,19 @@ const I18N = {
     confirmDelete: 'Delete this chat?',
     readingCatalog: 'Reading catalog…',
     needSettings: 'Fill Base URL, model and API key',
-    welcome: 'Chat Agent 0.1.7. DB search via tools; write only after Apply.',
+    welcome: 'Chat Agent. DB search via tools; write only after Apply.',
     catalogLoaded: (i, c, l) => `Catalog: ${i} items, ${c} categories, ${l} locations`,
-    toolsReady: (c, l) => `Tools ready · ${c} categories, ${l} locations (search on demand)`,
+    toolsReady: (c, l, m) => `Tools ready · ${c} categories, ${l} locations, min_stock>0: ${m}`,
     applied: (i, c, m, s) => `Applied: items ${i || 0}, categories ${c || 0}, moves ${m || 0}, stock ${s || 0}`,
     chatFallback: 'Chat',
     journal: 'Journal',
     rollback: 'Rollback last',
     journalEmpty: 'No applies yet',
-    pasteTitle: 'Paste list',
-    pasteHint: 'One item per line. Prices are ignored.',
-    pasteMake: 'Build proposal',
     orgRules: 'Our conventions',
     orgRulesPh: 'SKU: UPPER-CASE, Title Case names, category required…',
     orgRulesHint: 'SKU format, name casing, required fields — mixed into the system prompt.',
-    toolMode: 'Tool mode',
-    toolAuto: 'Auto (tools → fallback)',
-    toolForce: 'Tools only',
-    toolDump: 'Catalog in context',
-    localPresets: 'Local presets',
-    privacyTitle: 'What goes to the provider',
-    privacyMsg: 'Chat text and tool results (names, SKUs, stock, categories). Prices and photos are never sent. API key goes only to your endpoint.',
-    privacyLocal: 'Local endpoint: data stays on this machine if the model runs locally.',
     noOpsSelected: 'Select at least one operation',
-    rolledBack: 'Rollback draft is in Changes — review and Apply',
+    rolledBack: 'Rollback is in Changes — review and Apply',
     validateRetry: 'Fixing proposal…',
   },
 };
@@ -319,22 +299,25 @@ const SYSTEM_PROMPT = `You are Chat Agent for Metrika warehouse ERP.
 Help the user with catalog and stock the same way as through Metrika UI.
 
 Read catalog via tools when available (searchItems, getItem, listCategories, listLocations, listLowStock, listMovements, abcAnalysis, replenishment).
+Never say that min_stock, on_hand, prices or photos are unavailable without calling tools first.
+For bulk min_stock work: call searchItems (empty q, high limit) and/or listLowStock, then propose updates.
 Do not ask to dump the whole catalog if tools work.
 
 You may propose:
-- create / update / delete items (no prices or photos);
+- create / update / delete items (including sale_price, cost_price, min_stock);
 - create / rename / delete categories;
 - move stock between locations (moves);
 - stock_ops receive/adjust only when the user clearly asks to receive or set counted quantity — these need extra confirmation.
 
 Rules:
-- Do not touch sale_price, cost_price, photos.
+- Photos: you may read photo metadata (has_photo, photo_count, file names). Do not invent binary uploads; photo file attach stays in Metrika UI.
 - Do not invent ids — only from tool results or context.
-- Allowed patch fields: name, sku, category, description, print_name, manufacturer, origin, supplier_sku, unit_symbol, min_stock, barcodes, custom_fields.
+- Allowed patch fields: name, sku, category, description, print_name, manufacturer, origin, supplier_sku, unit_symbol, min_stock, barcodes, custom_fields, sale_price, cost_price.
+- If the user pastes a multiline item list (SKU/name lines), turn it into create items in a proposal (prices optional if present).
 - Any edits as a proposal JSON block at the end:
 \`\`\`proposal
 {
-  "items":[{"op":"update","id":1,"patch":{"name":"...","min_stock":5}}],
+  "items":[{"op":"update","id":1,"patch":{"name":"...","min_stock":0,"sale_price":199}}],
   "categories":[{"op":"create","name":"..."}],
   "moves":[{"item_id":1,"from_location_id":10,"to_location_id":11,"quantity":2}],
   "stock_ops":[{"op":"receive","item_id":1,"location_id":10,"quantity":5,"note":"..."}]
@@ -348,13 +331,13 @@ const TOOL_DEFS = [
     type: 'function',
     function: {
       name: 'searchItems',
-      description: 'Search catalog items by text, category, or empty for a page. Returns id, name, sku, category, min_stock, on_hand.',
+      description: 'Search catalog items by text, category, or empty for a page. Returns id, name, sku, category, min_stock, on_hand, sale_price, cost_price, has_photo.',
       parameters: {
         type: 'object',
         properties: {
-          q: { type: 'string', description: 'Search text' },
+          q: { type: 'string', description: 'Search text; empty to page through catalog' },
           category: { type: 'string' },
-          limit: { type: 'integer' },
+          limit: { type: 'integer', description: 'Max rows, up to 100' },
         },
       },
     },
@@ -363,7 +346,7 @@ const TOOL_DEFS = [
     type: 'function',
     function: {
       name: 'getItem',
-      description: 'Get one item with locations stock, barcodes, custom fields, min_stock. No prices.',
+      description: 'Get one item: stock by location, barcodes, custom fields, min_stock, sale_price, cost_price, photo metadata.',
       parameters: {
         type: 'object',
         properties: { id: { type: 'integer' } },
@@ -467,24 +450,19 @@ const els = {
   btnConfirmOk: document.getElementById('btnConfirmOk'),
   btnConfirmCancel: document.getElementById('btnConfirmCancel'),
   btnConfirmClose: document.getElementById('btnConfirmClose'),
-  pasteModal: document.getElementById('pasteModal'),
-  pasteBackdrop: document.getElementById('pasteBackdrop'),
-  pasteText: document.getElementById('pasteText'),
-  btnPasteList: document.getElementById('btnPasteList'),
-  btnPasteClose: document.getElementById('btnPasteClose'),
-  btnPasteCancel: document.getElementById('btnPasteCancel'),
-  btnPasteOk: document.getElementById('btnPasteOk'),
+  rulesModal: document.getElementById('rulesModal'),
+  rulesBackdrop: document.getElementById('rulesBackdrop'),
+  btnOpenRules: document.getElementById('btnOpenRules'),
+  btnRulesClose: document.getElementById('btnRulesClose'),
+  btnRulesCancel: document.getElementById('btnRulesCancel'),
+  btnRulesSave: document.getElementById('btnRulesSave'),
   provider: document.getElementById('provider'),
   baseUrl: document.getElementById('baseUrl'),
   modelSelect: document.getElementById('modelSelect'),
   apiKey: document.getElementById('apiKey'),
   locale: document.getElementById('locale'),
   theme: document.getElementById('theme'),
-  toolMode: document.getElementById('toolMode'),
   orgRules: document.getElementById('orgRules'),
-  privacyFields: document.getElementById('privacyFields'),
-  btnPresetOllama: document.getElementById('btnPresetOllama'),
-  btnPresetLmStudio: document.getElementById('btnPresetLmStudio'),
   btnSaveSettings: document.getElementById('btnSaveSettings'),
   settingsStatus: document.getElementById('settingsStatus'),
   btnLoadCtx: document.getElementById('btnLoadCtx'),
@@ -497,7 +475,6 @@ const els = {
   btnRollback: document.getElementById('btnRollback'),
   journalList: document.getElementById('journalList'),
   scenarioBar: document.getElementById('scenarioBar'),
-  tokenEst: document.getElementById('tokenEst'),
   appTitle: document.getElementById('appTitle'),
   appVersion: document.getElementById('appVersion'),
   sideResizer: document.getElementById('sideResizer'),
@@ -528,8 +505,8 @@ const state = {
   stopThink: null,
   thinking: false,
   toastTimer: 0,
-  lastTokenEst: 0,
   toolsSupported: null,
+  minStockHint: 0,
 };
 
 function t(key, ...args) {
@@ -644,14 +621,13 @@ function applyI18n() {
     const key = node.getAttribute('data-i18n-placeholder');
     if (key) node.setAttribute('placeholder', t(key));
   });
-  els.appTitle.textContent = 'Chat-Agent';
+  const productName = state.locale === 'en' ? 'Chat-Agent' : 'Чат - Агент';
+  els.appTitle.textContent = productName;
   els.appVersion.textContent = `[${APP_VERSION}]`;
-  document.title = `Chat-Agent [${APP_VERSION}]`;
+  document.title = `${productName} [${APP_VERSION}]`;
   if (!state.proposal) els.proposalTree.textContent = t('proposalEmpty');
   renderScenarios();
-  renderPrivacy();
   renderJournal();
-  updateTokenEst();
   hydrateIcons();
 }
 
@@ -703,24 +679,6 @@ function escapeHtml(s) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
-}
-
-function estimateTokens(text) {
-  const s = String(text || '');
-  // Rough: ~4 chars / token for mixed RU/EN
-  return Math.max(1, Math.ceil(s.length / 4));
-}
-
-function updateTokenEst() {
-  if (!els.tokenEst) return;
-  const th = activeThread();
-  let chars = SYSTEM_PROMPT.length + (state.orgRules || '').length + (els.prompt?.value || '').length;
-  if (state.catalogCtx) chars += state.catalogCtx.length;
-  for (const m of (th?.messages || []).slice(-16)) chars += String(m.content || '').length;
-  const tokens = estimateTokens(chars);
-  state.lastTokenEst = tokens;
-  const mode = wantsTools() ? 'tools' : 'dump';
-  els.tokenEst.textContent = `~${tokens} tok · ${mode}`;
 }
 
 function resolveLocalTheme(theme) {
@@ -788,25 +746,24 @@ async function setLocaleLive(locale) {
 
 function openSettings() {
   els.settingsModal.hidden = false;
-  if (els.toolMode) els.toolMode.value = state.toolMode;
-  if (els.orgRules) els.orgRules.value = state.orgRules || '';
-  renderPrivacy();
 }
 function closeSettings() {
   els.settingsModal.hidden = true;
 }
 
-function renderPrivacy() {
-  if (!els.privacyFields) return;
-  const p = PROVIDERS[els.provider?.value] || PROVIDERS.custom;
-  const lines = [
-    t('privacyMsg'),
-    p.local ? t('privacyLocal') : null,
-    `Base URL → ${els.baseUrl?.value || p.baseUrl || '—'}`,
-    'Fields: name, sku, category, description, min_stock, barcodes, custom_fields, locations, on_hand, movements',
-    'Never: sale_price, cost_price, photos, API secrets of Metrika',
-  ].filter(Boolean);
-  els.privacyFields.innerHTML = lines.map((x) => `<li>${escapeHtml(x)}</li>`).join('');
+function openRules() {
+  if (els.orgRules) els.orgRules.value = state.orgRules || '';
+  if (els.rulesModal) els.rulesModal.hidden = false;
+}
+function closeRules() {
+  if (els.rulesModal) els.rulesModal.hidden = true;
+}
+async function saveRules() {
+  state.orgRules = els.orgRules?.value || '';
+  try { localStorage.setItem(RULES_KEY, state.orgRules); } catch { /* ignore */ }
+  try { await host().settings.set('orgRules', state.orgRules); } catch { /* ignore */ }
+  closeRules();
+  showToast(t('saved'));
 }
 
 function fillProviders() {
@@ -887,24 +844,6 @@ function applyProviderDefaults() {
   state.currentModel = p.models?.[0] || state.currentModel || '';
   setModelOptions(p.models || [], state.currentModel);
   if (p.local && !els.apiKey.value.trim()) els.apiKey.value = 'local';
-  renderPrivacy();
-  void refreshModelsFromApi();
-}
-
-function applyLocalPreset(kind) {
-  if (kind === 'ollama') {
-    els.provider.value = 'ollama';
-    els.baseUrl.value = PROVIDERS.ollama.baseUrl;
-    if (!els.apiKey.value.trim()) els.apiKey.value = 'ollama';
-    state.currentModel = PROVIDERS.ollama.models[0];
-  } else {
-    els.provider.value = 'lmstudio';
-    els.baseUrl.value = PROVIDERS.lmstudio.baseUrl;
-    if (!els.apiKey.value.trim()) els.apiKey.value = 'lm-studio';
-    state.currentModel = PROVIDERS.lmstudio.models[0];
-  }
-  setModelOptions(PROVIDERS[els.provider.value].models, state.currentModel);
-  renderPrivacy();
   void refreshModelsFromApi();
 }
 
@@ -919,7 +858,6 @@ function renderScenarios() {
     btn.addEventListener('click', () => {
       els.prompt.value = state.locale === 'en' ? sc.promptEn : sc.promptRu;
       els.prompt.focus();
-      updateTokenEst();
     });
     els.scenarioBar.appendChild(btn);
   }
@@ -980,7 +918,6 @@ function renderList() {
       renderList();
       renderMessages();
       restoreProposalFromThread();
-      updateTokenEst();
     });
     els.chatList.appendChild(btn);
   }
@@ -1022,7 +959,6 @@ function addMessage(role, content) {
   saveThreads();
   renderList();
   renderMessages();
-  updateTokenEst();
 }
 
 function shufflePhrases(list) {
@@ -1133,26 +1069,29 @@ function flattenOps(proposal, preview) {
   items.forEach((row, i) => {
     const op = String(row.op || (row.id ? 'update' : 'create'));
     const prev = prevItems[i] || prevItems.find((p) => p.id === row.id && p.op === op) || {};
+    const badge = op === 'create' ? 'A' : op === 'delete' ? 'D' : 'M';
+    const title = op === 'create'
+      ? (row.patch?.name || 'item')
+      : `#${row.id} ${prev.before?.name || row.patch?.name || ''}`.trim();
     ops.push({
       key: `item:${i}`,
       kind: 'item',
+      badge,
       index: i,
-      label: op === 'create'
-        ? `+ ${row.patch?.name || 'item'}`
-        : op === 'delete'
-          ? `− #${row.id} ${prev.before?.name || ''}`
-          : `✎ #${row.id} ${prev.before?.name || row.patch?.name || ''}`,
+      label: title,
       before: prev.before || null,
       patch: row.patch || prev.patch || {},
       row,
     });
   });
   (proposal?.categories || []).forEach((row, i) => {
+    const badge = row.op === 'create' ? 'A' : row.op === 'delete' ? 'D' : 'M';
     ops.push({
       key: `cat:${i}`,
       kind: 'category',
+      badge,
       index: i,
-      label: `${row.op} «${row.name}»${row.newName ? ` → ${row.newName}` : ''}`,
+      label: `«${row.name}»${row.newName ? ` → ${row.newName}` : ''}`,
       before: row.op === 'rename' ? { name: row.name } : null,
       patch: row.op === 'rename' ? { name: row.newName } : row,
       row,
@@ -1163,8 +1102,9 @@ function flattenOps(proposal, preview) {
     ops.push({
       key: `move:${i}`,
       kind: 'move',
+      badge: 'M',
       index: i,
-      label: `↔ #${row.item_id} ${row.quantity} · ${prev.fromLoc?.name || row.from_location_id} → ${prev.toLoc?.name || row.to_location_id}`,
+      label: `#${row.item_id} ×${row.quantity} · ${prev.fromLoc?.name || row.from_location_id} → ${prev.toLoc?.name || row.to_location_id}`,
       before: { from: row.from_location_id, to: row.to_location_id, qty: row.quantity },
       patch: row,
       row,
@@ -1175,6 +1115,7 @@ function flattenOps(proposal, preview) {
     ops.push({
       key: `stock:${i}`,
       kind: 'stock_op',
+      badge: 'M',
       index: i,
       label: `${row.op} #${row.item_id} @${prev.loc?.name || row.location_id} = ${row.quantity}`,
       before: null,
@@ -1244,18 +1185,21 @@ function renderProposalTree() {
     for (const op of list) {
       const checked = state.selectedOps.has(op.key) ? 'checked' : '';
       const lines = formatDiffLines(op);
+      const badge = op.badge || 'M';
       html += `<div class="diff-op">
         <label class="diff-op-head">
           <input type="checkbox" data-op="${escapeHtml(op.key)}" ${checked} />
-          <span>${escapeHtml(op.label)}</span>
+          <span class="scm-badge scm-${badge}">${badge}</span>
+          <span class="diff-title">${escapeHtml(op.label)}</span>
         </label>
         <div class="diff-lines">`;
       for (const line of lines) {
+        const before = line.before == null ? '' : String(typeof line.before === 'object' ? JSON.stringify(line.before) : line.before);
+        const after = line.after == null ? '' : String(typeof line.after === 'object' ? JSON.stringify(line.after) : line.after);
         html += `<div class="diff-line">
-          <span class="diff-field">${escapeHtml(line.field)}</span>
-          <span class="diff-before">${escapeHtml(line.before == null ? '' : String(typeof line.before === 'object' ? JSON.stringify(line.before) : line.before))}</span>
-          <span class="diff-arrow">→</span>
-          <span class="diff-after">${escapeHtml(line.after == null ? '' : String(typeof line.after === 'object' ? JSON.stringify(line.after) : line.after))}</span>
+          <div class="diff-meta">${escapeHtml(line.field)}</div>
+          <div class="diff-row del"><span class="diff-sign">−</span><span>${escapeHtml(before)}</span></div>
+          <div class="diff-row add"><span class="diff-sign">+</span><span>${escapeHtml(after)}</span></div>
         </div>`;
       }
       html += `</div></div>`;
@@ -1390,21 +1334,38 @@ function renderJournal() {
   els.journalList.innerHTML = state.journal.slice(0, 12).map((entry, idx) => {
     const when = new Date(entry.at).toLocaleString(loc);
     const summary = entry.summary || 'apply';
-    return `<button type="button" class="journal-item" data-j="${idx}">
-      <span>${escapeHtml(when)}</span>
-      <small>${escapeHtml(summary)}</small>
-    </button>`;
+    return `<div class="journal-item" data-j="${idx}">
+      <button type="button" class="journal-main" data-act="open" title="${escapeHtml(t('journalOpen'))}">
+        <span>${escapeHtml(when)}</span>
+        <small>${escapeHtml(summary)}</small>
+      </button>
+    </div>`;
   }).join('');
-  els.journalList.querySelectorAll('[data-j]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.getAttribute('data-j'));
+  els.journalList.querySelectorAll('[data-j]').forEach((row) => {
+    row.querySelector('[data-act="open"]')?.addEventListener('click', () => {
+      const idx = Number(row.getAttribute('data-j'));
       const entry = state.journal[idx];
-      if (!entry?.chatId) return;
-      const th = state.threads.find((x) => x.id === entry.chatId);
-      if (th) {
-        state.activeId = th.id;
-        renderList();
-        renderMessages();
+      if (!entry) return;
+      if (entry.chatId) {
+        const th = state.threads.find((x) => x.id === entry.chatId);
+        if (th) {
+          state.activeId = th.id;
+          renderList();
+          renderMessages();
+        }
+      }
+      if (entry.proposal) {
+        state.proposalCollapsed = false;
+        els.shell.classList.remove('proposal-collapsed');
+        saveUi();
+        state.proposal = entry.proposal;
+        state.proposalPreview = entry.preview || null;
+        const ops = flattenOps(entry.proposal, entry.preview);
+        state.selectedOps = new Set(ops.map((o) => o.key));
+        els.proposalErrors.textContent = '';
+        renderProposalTree();
+        els.btnApply.disabled = true;
+        showToast(t('journalOpen'));
       }
     });
   });
@@ -1454,9 +1415,7 @@ async function loadSettings() {
   state.currentModel = await h.settings.get('model', PROVIDERS[els.provider.value]?.models?.[0] || '');
   els.apiKey.value = await h.settings.get('apiKey', '');
   state.toolMode = (await h.settings.get('toolMode', state.toolMode || 'auto')) || 'auto';
-  if (els.toolMode) els.toolMode.value = state.toolMode;
   state.orgRules = (await h.settings.get('orgRules', '')) || localStorage.getItem(RULES_KEY) || '';
-  if (els.orgRules) els.orgRules.value = state.orgRules;
   try {
     const locale = await h.ui.getLocale?.();
     state.locale = locale === 'en' ? 'en' : 'ru';
@@ -1466,7 +1425,6 @@ async function loadSettings() {
   els.locale.value = state.locale;
   applyI18n();
   setModelOptions(PROVIDERS[els.provider.value]?.models || [], state.currentModel);
-  renderPrivacy();
   void refreshModelsFromApi();
 }
 
@@ -1476,19 +1434,14 @@ async function saveSettings() {
   await h.settings.set('baseUrl', els.baseUrl.value.trim());
   await h.settings.set('model', els.modelSelect.value.trim() || state.currentModel);
   await h.settings.set('apiKey', els.apiKey.value);
-  state.toolMode = els.toolMode?.value || 'auto';
-  await h.settings.set('toolMode', state.toolMode);
-  state.orgRules = els.orgRules?.value || '';
-  await h.settings.set('orgRules', state.orgRules);
-  try { localStorage.setItem(RULES_KEY, state.orgRules); } catch { /* ignore */ }
+  await h.settings.set('toolMode', state.toolMode || 'auto');
+  await h.settings.set('orgRules', state.orgRules || '');
   saveUi();
   await setLocaleLive(els.locale.value);
   await setThemeLive(els.theme.value);
   state.currentModel = els.modelSelect.value.trim() || state.currentModel;
   els.settingsStatus.textContent = t('saved');
   setTimeout(() => { els.settingsStatus.textContent = ''; }, 1500);
-  renderPrivacy();
-  updateTokenEst();
   void refreshModelsFromApi();
 }
 
@@ -1509,10 +1462,35 @@ async function loadCatalogContext({ quiet = false } = {}) {
   state.categoriesHint = JSON.stringify(slimCats);
   state.locationsHint = JSON.stringify(slimLocs);
 
+  let minStockCount = 0;
+  try {
+    if (typeof h.catalog.listLowStock === 'function') {
+      const low = await h.catalog.listLowStock(200);
+      minStockCount = Array.isArray(low) ? low.length : 0;
+    }
+  } catch { /* ignore */ }
+
   if (wantsTools() && hostHasToolsApi()) {
     state.catalogCtx = '';
-    if (!quiet) showToast(t('toolsReady', slimCats.length, slimLocs.length));
-    updateTokenEst();
+    // Compact hint so the model knows min_stock exists before the first tool call.
+    let minSample = [];
+    try {
+      const page = await h.catalog.searchItems({ q: '', limit: 80 });
+      const rows = Array.isArray(page) ? page : [];
+      minSample = rows
+        .filter((it) => Number(it.min_stock) > 0)
+        .slice(0, 40)
+        .map((it) => ({ id: it.id, name: it.name, min_stock: it.min_stock, on_hand: it.on_hand }));
+      if (!minStockCount) minStockCount = rows.filter((it) => Number(it.min_stock) > 0).length;
+    } catch { /* ignore */ }
+    state.minStockHint = minStockCount;
+    state.catalogCtx = JSON.stringify({
+      mode: 'tools',
+      note: 'Use tools for full data. Sample items with min_stock>0 included.',
+      min_stock_positive_hint: minStockCount,
+      min_stock_sample: minSample,
+    });
+    if (!quiet) showToast(t('toolsReady', slimCats.length, slimLocs.length, minStockCount));
     return;
   }
 
@@ -1528,14 +1506,17 @@ async function loadCatalogContext({ quiet = false } = {}) {
     on_hand: it.on_hand,
     barcode: it.barcode,
     places_label: it.places_label,
+    sale_price: it.sale_price,
+    cost_price: it.cost_price,
+    has_photo: it.has_photo,
   }));
+  state.minStockHint = slimItems.filter((it) => Number(it.min_stock) > 0).length;
   state.catalogCtx = JSON.stringify({
     categories: slimCats,
     locations: slimLocs,
     items: slimItems,
   });
   if (!quiet) showToast(t('catalogLoaded', slimItems.length, slimCats.length, slimLocs.length));
-  updateTokenEst();
 }
 
 async function runTool(name, args) {
@@ -1596,7 +1577,7 @@ async function callChatWithTools(userText) {
   const messages = [{ role: 'system', content: SYSTEM_PROMPT + buildOrgRulesBlock() }];
   messages.push({
     role: 'system',
-    content: `Locations JSON:\n${state.locationsHint || '[]'}\nCategories JSON:\n${state.categoriesHint || '[]'}\nUse tools to search items, stock, movements, ABC and replenishment. Never invent ids.`,
+    content: `Locations JSON:\n${state.locationsHint || '[]'}\nCategories JSON:\n${state.categoriesHint || '[]'}\n${state.catalogCtx ? `Catalog hint JSON:\n${state.catalogCtx}\n` : ''}Use tools for items, min_stock, on_hand, prices, photo metadata, movements, ABC and replenishment. Never invent ids. Never claim min_stock/prices/photos are missing without a tool call.`,
   });
   for (const m of (th?.messages || []).filter((x) => x.role === 'user' || x.role === 'assistant').slice(-16)) {
     messages.push({ role: m.role, content: m.content });
@@ -1703,19 +1684,23 @@ function parsePasteList(text) {
   const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const items = [];
   for (const line of lines) {
-    // strip trailing price-like tokens
-    const cleaned = line
-      .replace(/[;,]?\s*\d+([.,]\d{1,2})?\s*(₽|руб\.?|rub|usd|\$|€)?\s*$/i, '')
-      .trim();
-    if (!cleaned) continue;
-    const parts = cleaned.split(/[\t|;]+|\s{2,}/).map((x) => x.trim()).filter(Boolean);
+    let salePrice = null;
+    const priceMatch = line.match(/[;,]?\s*(\d+(?:[.,]\d{1,2})?)\s*(₽|руб\.?|rub|usd|\$|€)?\s*$/i);
+    let working = line;
+    if (priceMatch) {
+      salePrice = Number(String(priceMatch[1]).replace(',', '.'));
+      if (!Number.isFinite(salePrice)) salePrice = null;
+      working = line.slice(0, priceMatch.index).trim();
+    }
+    if (!working) continue;
+    const parts = working.split(/[\t|;]+|\s{2,}/).map((x) => x.trim()).filter(Boolean);
     let sku = '';
-    let name = cleaned;
+    let name = working;
     if (parts.length >= 2) {
       sku = parts[0];
       name = parts.slice(1).join(' ');
     } else {
-      const m = cleaned.match(/^(\S+)\s+(.+)$/);
+      const m = working.match(/^(\S+)\s+(.+)$/);
       if (m && /^[A-Za-z0-9._\-/]+$/.test(m[1]) && m[1].length <= 32) {
         sku = m[1];
         name = m[2];
@@ -1723,6 +1708,7 @@ function parsePasteList(text) {
     }
     const patch = { name };
     if (sku) patch.sku = sku;
+    if (salePrice != null) patch.sale_price = salePrice;
     items.push({ op: 'create', patch });
   }
   return items.length ? { items } : null;
@@ -1781,26 +1767,11 @@ els.btnConfirmCancel?.addEventListener('click', () => finishConfirm(false));
 els.btnConfirmClose?.addEventListener('click', () => finishConfirm(false));
 els.confirmBackdrop?.addEventListener('click', () => finishConfirm(false));
 
-els.btnPasteList?.addEventListener('click', () => {
-  els.pasteModal.hidden = false;
-  els.pasteText.value = '';
-  els.pasteText.focus();
-});
-els.btnPasteClose?.addEventListener('click', () => { els.pasteModal.hidden = true; });
-els.btnPasteCancel?.addEventListener('click', () => { els.pasteModal.hidden = true; });
-els.pasteBackdrop?.addEventListener('click', () => { els.pasteModal.hidden = true; });
-els.btnPasteOk?.addEventListener('click', () => {
-  const proposal = parsePasteList(els.pasteText.value);
-  els.pasteModal.hidden = true;
-  if (!proposal) {
-    showToast(state.locale === 'en' ? 'No lines to import' : 'Нет строк для импорта');
-    return;
-  }
-  void showProposal(proposal);
-  addMessage('system', state.locale === 'en'
-    ? `Paste list → ${proposal.items.length} create ops in Changes`
-    : `Список → ${proposal.items.length} созданий в Изменениях`);
-});
+els.btnOpenRules?.addEventListener('click', openRules);
+els.btnRulesClose?.addEventListener('click', closeRules);
+els.btnRulesCancel?.addEventListener('click', closeRules);
+els.rulesBackdrop?.addEventListener('click', closeRules);
+els.btnRulesSave?.addEventListener('click', () => { void saveRules(); });
 
 els.btnSelectAllOps?.addEventListener('click', () => {
   if (!state.proposal) return;
@@ -1822,20 +1793,12 @@ els.btnRollback?.addEventListener('click', () => {
 els.provider.addEventListener('change', applyProviderDefaults);
 els.locale.addEventListener('change', () => { void setLocaleLive(els.locale.value); });
 els.theme.addEventListener('change', () => { void setThemeLive(els.theme.value); });
-els.toolMode?.addEventListener('change', () => {
-  state.toolMode = els.toolMode.value;
-  saveUi();
-  updateTokenEst();
-});
 els.modelSelect.addEventListener('change', () => {
   state.currentModel = els.modelSelect.value;
   void host().settings.set('model', state.currentModel).catch(() => {});
 });
 els.apiKey.addEventListener('change', () => { void refreshModelsFromApi(); });
-els.baseUrl.addEventListener('change', () => { void refreshModelsFromApi(); renderPrivacy(); });
-els.btnPresetOllama?.addEventListener('click', () => applyLocalPreset('ollama'));
-els.btnPresetLmStudio?.addEventListener('click', () => applyLocalPreset('lmstudio'));
-els.prompt?.addEventListener('input', () => updateTokenEst());
+els.baseUrl.addEventListener('change', () => { void refreshModelsFromApi(); });
 
 els.btnSaveSettings.addEventListener('click', () => {
   void saveSettings().catch((e) => { els.settingsStatus.textContent = e?.message || String(e); });
@@ -1854,11 +1817,31 @@ els.prompt.addEventListener('keydown', (ev) => {
   }
 });
 
+function looksLikeItemList(text) {
+  const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length < 2) return false;
+  // Avoid treating normal multi-sentence prompts as lists.
+  if (lines.length <= 3 && /[?.!]$/.test(lines[0]) && lines[0].split(/\s+/).length > 8) return false;
+  const short = lines.filter((l) => l.length <= 120 && !/\bhttps?:\/\//i.test(l));
+  return short.length >= Math.ceil(lines.length * 0.7);
+}
+
 els.composer.addEventListener('submit', (ev) => {
   ev.preventDefault();
   const text = els.prompt.value.trim();
   if (!text) return;
   els.prompt.value = '';
+
+  if (looksLikeItemList(text)) {
+    const proposal = parsePasteList(text);
+    if (proposal?.items?.length) {
+      addMessage('user', text);
+      void showProposal(proposal);
+      showToast(t('pasteDetected', proposal.items.length));
+      return;
+    }
+  }
+
   addMessage('user', text);
   els.btnSend.disabled = true;
   mountThinking();
@@ -1870,7 +1853,7 @@ els.composer.addEventListener('submit', (ev) => {
       addMessage('assistant', answer);
       const proposal = parseProposal(answer);
       await showProposal(proposal);
-      if (!proposal) showToast(state.locale === 'en' ? 'No proposal block in the reply' : 'В ответе нет блока proposal');
+      if (!proposal) showToast(state.locale === 'en' ? 'No change proposal in the reply' : 'В ответе нет предложения изменений');
     } catch (e) {
       unmountThinking();
       const msg = e?.message || String(e);
@@ -1878,7 +1861,6 @@ els.composer.addEventListener('submit', (ev) => {
       addMessage('system', msg);
     } finally {
       els.btnSend.disabled = false;
-      updateTokenEst();
     }
   })();
 });

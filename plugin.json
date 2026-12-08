@@ -1,7 +1,11 @@
 {
   "id": "chat-agent",
   "name": "Chat-Agent",
-  "version": "0.1.7",
+  "name_i18n": {
+    "ru": "Чат - Агент",
+    "en": "Chat-Agent"
+  },
+  "version": "0.1.8",
   "description": "AI chat for Metrika catalog and stock with tool calling — confirm before write",
   "author": "krwg",
   "repository": "https://github.com/krwg/chat-agent",
@@ -12,6 +16,10 @@
       {
         "id": "main",
         "title": "Chat-Agent",
+        "title_i18n": {
+          "ru": "Чат - Агент",
+          "en": "Chat-Agent"
+        },
         "entry": "ui/index.html"
       }
     ],

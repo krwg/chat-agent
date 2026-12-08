@@ -350,9 +350,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; }
 }
 .scenario-chip:hover { border-color: #c9a820; background: color-mix(in srgb, var(--primary) 18%, var(--surface)); }
 
-.token-est { font-size: 11px; margin-left: auto; white-space: nowrap; }
-
-.diff-branch { margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.diff-branch { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); }
 .diff-branch > summary {
   cursor: pointer; padding: 6px 10px; font-weight: 600; font-size: 12px;
   list-style: none; user-select: none;
@@ -360,29 +358,34 @@ html, body { height: 100%; margin: 0; overflow: hidden; }
 .diff-branch > summary::-webkit-details-marker { display: none; }
 .diff-branch > summary::before { content: "▸ "; color: var(--muted); }
 .diff-branch[open] > summary::before { content: "▾ "; }
-.diff-op { border-top: 1px solid var(--border); padding: 6px 8px 8px; }
-.diff-op-head { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: 12px; }
-.diff-op-head input { margin-top: 2px; }
-.diff-lines { margin: 6px 0 0 22px; display: grid; gap: 2px; }
-.diff-line {
+.diff-op { border-top: 1px solid var(--border); padding: 4px 0 8px; }
+.diff-op-head {
   display: grid;
-  grid-template-columns: minmax(72px, 110px) minmax(0, 1fr) 16px minmax(0, 1fr);
-  gap: 6px; align-items: start;
-  font-size: 11px; line-height: 1.35;
+  grid-template-columns: 16px 18px minmax(0, 1fr);
+  align-items: center; gap: 8px;
+  cursor: pointer; font-size: 12px; padding: 4px 8px;
 }
-.diff-field { color: var(--muted); }
-.diff-before {
-  color: #c45c5c;
-  background: color-mix(in srgb, #c45c5c 12%, transparent);
-  padding: 1px 4px; border-radius: 2px; word-break: break-word;
-  text-decoration: line-through;
+.diff-op-head:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.diff-op-head input { margin: 0; }
+.diff-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scm-badge {
+  width: 16px; height: 16px; border-radius: 2px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; line-height: 1;
 }
-.diff-arrow { color: var(--muted); text-align: center; }
-.diff-after {
-  color: #2f7d4a;
-  background: color-mix(in srgb, #2f7d4a 12%, transparent);
-  padding: 1px 4px; border-radius: 2px; word-break: break-word;
+.scm-M { color: #cca700; background: color-mix(in srgb, #cca700 18%, transparent); }
+.scm-A { color: #3fa66a; background: color-mix(in srgb, #3fa66a 18%, transparent); }
+.scm-D { color: #c45c5c; background: color-mix(in srgb, #c45c5c 18%, transparent); }
+.diff-lines { margin: 2px 8px 0 42px; display: grid; gap: 6px; }
+.diff-line { display: grid; gap: 1px; font-size: 11px; line-height: 1.4; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+.diff-meta {
+  padding: 2px 8px; color: var(--muted); background: var(--surface-muted);
+  border-bottom: 1px solid var(--border); font-size: 10px; letter-spacing: .02em;
 }
+.diff-row { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 6px; padding: 2px 8px; word-break: break-word; }
+.diff-row.del { color: #c45c5c; background: color-mix(in srgb, #c45c5c 10%, transparent); }
+.diff-row.add { color: #2f7d4a; background: color-mix(in srgb, #2f7d4a 10%, transparent); }
+.diff-sign { opacity: .7; font-weight: 600; }
 
 .journal {
   border-top: 1px solid var(--border);
@@ -405,19 +408,13 @@ html, body { height: 100%; margin: 0; overflow: hidden; }
 .journal-item:hover { background: var(--surface); border-color: var(--border); }
 .journal-item small { color: var(--muted); }
 
-.privacy-box {
-  margin-top: 12px; padding: 10px 12px;
-  border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--surface-muted); font-size: 12px;
-}
-.privacy-list { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
-.org-rules, .paste-area {
+.org-rules {
   width: 100%; min-height: 96px; resize: vertical;
   border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--surface); color: var(--text); padding: 8px;
   font-family: inherit; font-size: 13px;
 }
-.settings-wide { width: min(640px, 100%); }
+.settings-extra { margin-top: 12px; }
 .danger { color: #b42318; white-space: pre-wrap; }
 
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

@@ -33,7 +33,7 @@
         </button>
         <div class="top-brand no-drag-safe">
           <strong id="appTitle">Chat-Agent</strong>
-          <span class="muted" id="appVersion">[0.1.7]</span>
+          <span class="muted" id="appVersion">[0.1.8]</span>
         </div>
         <div class="top-spacer drag"></div>
         <div class="top-actions no-drag">
@@ -54,7 +54,7 @@
           <div class="empty" id="emptyState" hidden>
             <div class="empty-card">
               <strong data-i18n="emptyTitle">Новый чат</strong>
-              <p class="muted" data-i18n="emptyHint">Подтяните каталог и опишите задачу.</p>
+              <p class="muted" data-i18n="emptyHint">Подтяните каталог или опишите задачу — модель сама найдёт нужное через tools.</p>
             </div>
           </div>
           <div class="scenario-bar" id="scenarioBar" aria-label="Scenarios"></div>
@@ -62,9 +62,7 @@
             <textarea id="prompt" rows="3" data-i18n-placeholder="promptPh" placeholder=""></textarea>
             <div class="composer-bar">
               <button type="button" class="btn" id="btnLoadCtx" data-i18n="loadCatalog">Подгрузить каталог</button>
-              <button type="button" class="btn" id="btnPasteList" data-i18n="pasteList">Вставить список</button>
               <select id="modelSelect" class="model-select" title="Model" aria-label="Model"></select>
-              <span class="token-est muted" id="tokenEst" title="Context estimate"></span>
               <button type="submit" class="btn btn-primary" id="btnSend" data-i18n="send">Отправить</button>
             </div>
           </form>
@@ -82,7 +80,7 @@
               </button>
             </div>
           </div>
-          <div id="proposalTree" class="proposal-tree muted" data-i18n="proposalEmpty">Пока пусто. Агент подготовит JSON proposal.</div>
+          <div id="proposalTree" class="proposal-tree muted" data-i18n="proposalEmpty">Пока пусто. Агент подготовит предложение изменений.</div>
           <div id="proposalErrors" class="danger"></div>
           <div class="journal">
             <div class="journal-head">
@@ -119,31 +117,31 @@
     </div>
   </div>
 
-  <div class="modal-root" id="pasteModal" hidden>
-    <div class="modal-backdrop" id="pasteBackdrop"></div>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
+  <div class="modal-root" id="rulesModal" hidden>
+    <div class="modal-backdrop" id="rulesBackdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
       <div class="modal-head">
         <div>
-          <h2 id="pasteTitle" data-i18n="pasteTitle">Вставить список</h2>
-          <p class="muted" data-i18n="pasteHint">По одной позиции на строку. Цены игнорируются.</p>
+          <h2 id="rulesTitle" data-i18n="orgRules">Наши соглашения</h2>
+          <p class="muted" data-i18n="orgRulesHint">Формат SKU, регистр названий, обязательные поля — подмешивается в системный промпт.</p>
         </div>
-        <button type="button" class="icon-btn" id="btnPasteClose" aria-label="Close">
+        <button type="button" class="icon-btn" id="btnRulesClose" aria-label="Close">
           <span class="ico" data-ico="close"></span>
         </button>
       </div>
       <div class="modal-body">
-        <textarea id="pasteText" rows="12" class="paste-area" placeholder="SKU Название&#10;А-100 Болт М8&#10;Гайка М8"></textarea>
+        <textarea id="orgRules" rows="8" class="org-rules" data-i18n-placeholder="orgRulesPh" placeholder=""></textarea>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn" id="btnPasteCancel" data-i18n="cancel">Отмена</button>
-        <button type="button" class="btn btn-primary" id="btnPasteOk" data-i18n="pasteMake">Собрать proposal</button>
+        <button type="button" class="btn" id="btnRulesCancel" data-i18n="cancel">Отмена</button>
+        <button type="button" class="btn btn-primary" id="btnRulesSave" data-i18n="save">Сохранить</button>
       </div>
     </div>
   </div>
 
   <div class="modal-root" id="settingsModal" hidden>
     <div class="modal-backdrop" id="settingsBackdrop"></div>
-    <div class="modal-card settings-wide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-head drag">
         <div>
           <h2 id="settingsTitle" data-i18n="settings">Настройки</h2>
@@ -180,38 +178,16 @@
               <select id="provider"></select>
             </label>
             <label class="field">Base URL
-              <input id="baseUrl" placeholder="https://api.openai.com/v1" />
+              <input id="baseUrl" placeholder="https://api.openai.com/v1" title="Для Ollama: http://127.0.0.1:11434/v1 · LM Studio: http://127.0.0.1:1234/v1" />
             </label>
             <label class="field span-2">API key
-              <input id="apiKey" type="password" autocomplete="off" />
+              <input id="apiKey" type="password" autocomplete="off" title="Ключ уходит только на указанный Base URL. В чат и tools уходят имена, SKU, остатки, цены и метаданные фото — не бинарные файлы и не секреты Metrika." />
             </label>
-            <label class="field"><span data-i18n="toolMode">Режим инструментов</span>
-              <select id="toolMode">
-                <option value="auto" data-i18n="toolAuto">Авто (tools → fallback)</option>
-                <option value="tools" data-i18n="toolForce">Только tools</option>
-                <option value="dump" data-i18n="toolDump">Каталог в контекст</option>
-              </select>
-            </label>
-            <div class="field span-2">
-              <span data-i18n="localPresets">Локальные пресеты</span>
-              <div class="row" style="margin-top:6px">
-                <button type="button" class="btn" id="btnPresetOllama">Ollama</button>
-                <button type="button" class="btn" id="btnPresetLmStudio">LM Studio</button>
-              </div>
-            </div>
           </div>
-          <p class="muted settings-note" data-i18n="modelNote">Модель выбирается внизу чата и подтягивается из API провайдера.</p>
-          <div class="privacy-box">
-            <strong data-i18n="privacyTitle">Что уходит провайдеру</strong>
-            <ul id="privacyFields" class="privacy-list"></ul>
+          <p class="muted settings-note" data-i18n="modelNote">Модель выбирается внизу чата. В списке провайдеров есть Ollama и LM Studio.</p>
+          <div class="row settings-extra">
+            <button type="button" class="btn" id="btnOpenRules" data-i18n="orgRules">Наши соглашения</button>
           </div>
-        </section>
-        <section class="settings-section">
-          <h3 data-i18n="orgRules">Наши соглашения</h3>
-          <label class="field span-2">
-            <textarea id="orgRules" rows="5" class="org-rules" data-i18n-placeholder="orgRulesPh" placeholder=""></textarea>
-          </label>
-          <p class="muted settings-note" data-i18n="orgRulesHint">Формат SKU, регистр названий, обязательные поля — подмешивается в системный промпт.</p>
         </section>
       </div>
       <div class="modal-foot">
