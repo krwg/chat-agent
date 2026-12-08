@@ -26,13 +26,12 @@
 
 ## Что есть в продукте
 
-- **Чат с контекстом.** Подгрузите каталог и просите создать, изменить, удалить, поправить категории или переместить количество между адресами.
-- **Proposal, а не запись.** Каждое изменение — структурированное предложение. Metrika валидирует его, вы смотрите панель **Изменения**, и только подтверждение применяет. Apply никогда не бывает тихим.
-- **Много провайдеров.** OpenAI, Claude, Grok, Gemini, DeepSeek, Mistral, OpenRouter, Groq, Together, Fireworks, Perplexity, Cohere, Cursor-compatible, Yandex GPT, GigaChat или любой OpenAI-compatible URL.
-- **Выбор модели рядом с «Отправить».** Список с `/models` провайдера, если отдаётся; иначе запасной каталог.
-- **Как часть Metrika.** Тема (Авто / Светлая / Тёмная / OLED) и язык (RU / EN) синхронизируются с хостом в обе стороны. Вкладка или отдельное окно: вкладку наружу — открепить, grip окна на полосу вкладок — пристыковать.
-- **Удобный чат.** Треды в `localStorage`, индикатор ожидания, пока модель думает, markdown с IDE-подсветкой JSON и блоков `proposal`.
-- **Своё подтверждение.** Диалог в стиле Metrika, не системный. Панель Изменения держит последний proposal треда.
+- **Сначала tool calling.** Read-only инструменты (`searchItems`, `getItem`, `listCategories`, `listLocations`, `listLowStock`, `listMovements`, ABC, пополнение) — большой каталог не забивает контекст. Запись только через proposal. Без function calling — запасной dump каталога.
+- **Изменения как в IDE.** Чекбоксы по операциям, было→стало, частичное применение, журнал применений и откат для update/move.
+- **Соглашения и сценарии.** Правила организации в системном промпте и кнопки типовых задач (дубликаты, нормализация, категории, пустые поля, конфликты SKU, что докупить).
+- **Локальность.** Пресеты Ollama / LM Studio, список полей для провайдера, оценка токенов, вставка текстового списка в create (без цен), автоповтор после ошибок validateProposal.
+- **Много провайдеров.** OpenAI, Claude, Grok, Gemini, DeepSeek, Mistral, OpenRouter, Groq, Together, Fireworks, Perplexity, Cohere, Yandex GPT, GigaChat или любой OpenAI-compatible URL.
+- **Как часть Metrika.** Тема и язык с хостом. Вкладка или отдельное окно.
 
 ---
 
@@ -65,17 +64,17 @@ Chat Agent — внешняя обработка Metrika: один файл, с�
 - Ключи настроек на хосте ограничены id обработки.
 - Proposal парсится из блоков `proposal` / `json` или объекта `{ "items": … }`. Панель Изменения восстанавливает proposal из треда, если смена чата его сбросила.
 
-**Ваши данные и провайдер.** Подгрузка каталога кладёт его в контекст модели — то есть отправляет выбранному провайдеру. Если это важно, укажите локальный OpenAI-compatible endpoint.
+**Ваши данные и провайдер.** В endpoint уходят текст чата и результаты tools. Цены и фото не отправляются. Для локальности — Ollama / LM Studio. Режим dump по-прежнему кладёт срез каталога в контекст, если tools выключены.
 
 ### Контракт proposal
 
 | Область | После подтверждения |
 |---------|---------------------|
-| Товары | create; update (`name`, `sku`, `category`, `description`, `print_name`, `manufacturer`, `origin`, `supplier_sku`, `unit_symbol`); delete |
+| Товары | create; update (`name`, `sku`, `category`, `description`, `print_name`, `manufacturer`, `origin`, `supplier_sku`, `unit_symbol`, `min_stock`, `barcodes`, `custom_fields`); delete |
 | Категории | create, rename, delete (если не используются) |
-| Склад | move количества между адресами |
+| Склад | move между адресами; `stock_ops` receive/adjust со вторым подтверждением |
 
-**Нельзя:** `sale_price`, `cost_price`, фото, произвольный SQL, тихая запись. Правка количества остатка тоже недоступна — только перемещения между адресами.
+**Нельзя:** `sale_price`, `cost_price`, фото, произвольный SQL, тихая запись.
 
 Справка хоста: [docs/plugins-mep.md](https://github.com/krwg/metrika/blob/main/docs/plugins-mep.md).
 

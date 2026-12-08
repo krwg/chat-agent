@@ -26,13 +26,12 @@ The model never touches your database. It proposes; you decide.
 
 ## What you get
 
-- **Conversation with context.** Load the catalog into the chat, then ask for creates, updates, deletes, category changes and quantity moves between locations.
-- **A proposal, not a write.** Every change is a structured proposal. Metrika validates it, you review it in the **Changes** panel, and only your confirmation applies it. Apply never runs silently.
-- **Many providers.** OpenAI, Claude, Grok, Gemini, DeepSeek, Mistral, OpenRouter, Groq, Together, Fireworks, Perplexity, Cohere, Cursor-compatible, Yandex GPT, GigaChat, or any OpenAI-compatible base URL.
-- **Model picker next to Send.** The list is fetched from the provider's `/models` when available, with curated fallbacks otherwise.
-- **Feels like part of Metrika.** Theme (Auto / Light / Dark / OLED) and language (RU / EN) follow the host and stay in sync both ways. Run it as a docked tab or detach it into its own window; drag the tab out to detach, drag the window grip back onto the tab strip to dock.
-- **Comfortable chat.** Threads persist in `localStorage`, a thinking indicator shows while the model works, and markdown renders with IDE-style highlighting for JSON and `proposal` blocks.
-- **Clean confirmation.** A Metrika-styled confirm dialog, not an OS-native one. The Changes panel keeps the last proposal for the thread.
+- **Tool calling first.** Read-only tools (`searchItems`, `getItem`, `listCategories`, `listLocations`, `listLowStock`, `listMovements`, ABC, replenishment) so large catalogs never fill the context. Writes stay on the proposal path. Providers without function calling fall back to catalog dump.
+- **IDE-style Changes.** Per-operation checkboxes, before→after diffs, partial apply, local apply journal and rollback for updates/moves.
+- **Org rules and scenarios.** Conventions mixed into the system prompt, plus one-click tasks (duplicates, normalize names, categories, empty fields, SKU conflicts, what to reorder).
+- **Local-friendly.** Ollama / LM Studio presets, a privacy field list, token/context estimate, paste a text price list into create ops (prices stripped), validateProposal auto-retry.
+- **Many providers.** OpenAI, Claude, Grok, Gemini, DeepSeek, Mistral, OpenRouter, Groq, Together, Fireworks, Perplexity, Cohere, Yandex GPT, GigaChat, or any OpenAI-compatible base URL.
+- **Feels like part of Metrika.** Theme and language follow the host. Docked tab or floating window.
 
 ---
 
@@ -65,17 +64,17 @@ Chat Agent is a Metrika external processing: a single file with its own HTML for
 - Settings keys are scoped per processing id on the host.
 - Proposals are parsed from fenced `proposal` or `json` blocks, or from a loose `{ "items": … }` object. The Changes panel restores from the thread if the chat selection would otherwise clear it.
 
-**Your data and the provider.** Loading the catalog puts it into the model's context, which means it is sent to the provider you selected. If that matters, point Chat Agent at a local OpenAI-compatible endpoint.
+**Your data and the provider.** Tool results and chat text go to the endpoint you chose. Prices and photos are never sent. Prefer Ollama / LM Studio when data must stay local. Dump mode still embeds a catalog slice in context when tools are off.
 
 ### Proposal contract
 
 | Area | Allowed after confirmation |
 |------|----------------------------|
-| Items | create; update (`name`, `sku`, `category`, `description`, `print_name`, `manufacturer`, `origin`, `supplier_sku`, `unit_symbol`); delete |
+| Items | create; update (`name`, `sku`, `category`, `description`, `print_name`, `manufacturer`, `origin`, `supplier_sku`, `unit_symbol`, `min_stock`, `barcodes`, `custom_fields`); delete |
 | Categories | create, rename, delete (if unused) |
-| Stock | move quantity between locations |
+| Stock | moves between locations; `stock_ops` receive/adjust with a second confirmation |
 
-**Not allowed:** `sale_price`, `cost_price`, photos, arbitrary SQL, silent writes. Stock quantity edits are not available either; only moves between locations are.
+**Not allowed:** `sale_price`, `cost_price`, photos, arbitrary SQL, silent writes.
 
 Host reference: [docs/plugins-mep.md](https://github.com/krwg/metrika/blob/main/docs/plugins-mep.md).
 
