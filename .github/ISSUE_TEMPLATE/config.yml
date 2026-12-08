@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/krwg/chat-agent/security/advisories/new
+    about: Please report vulnerabilities privately — do not open a public issue with exploits.
+  - name: Metrika host issues
+    url: https://github.com/krwg/metrika/issues/new/choose
+    about: Installer, mepHost bridge, catalog apply, or other host bugs.
+  - name: Metrika .mep docs
+    url: https://github.com/krwg/metrika/blob/main/docs/plugins-mep.md
+    about: Package format and host API for external processings.

@@ -1,0 +1,42 @@
+name: Feature request
+description: Propose an improvement that fits Chat Agent as a Metrika processing
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Chat Agent proposes catalog/stock changes and writes only after confirm.
+        Host API changes belong in Metrika — link an issue there if needed.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or missing in daily Chat Agent use?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How should it work inside the .mep form / Metrika host?
+    validations:
+      required: true
+  - type: dropdown
+    id: horizon
+    attributes:
+      label: Horizon
+      options:
+        - Chat UX / proposals
+        - Providers / models
+        - Dock / theme / locale
+        - Install / update / README
+        - Docs / packaging
+        - Unsure
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional.

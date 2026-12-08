@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chat-Agent</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <div class="shell" id="shell">
+    <aside class="side" id="side">
+      <div class="side-top">
+        <button type="button" class="btn btn-primary side-new" id="btnNewChat">
+          <span class="ico" data-ico="plus"></span>
+          <span data-i18n="newChat">Новый чат</span>
+        </button>
+      </div>
+      <div class="side-list" id="chatList" aria-label="Chats"></div>
+      <div class="side-foot">
+        <button type="button" class="btn" id="btnSettings">
+          <span class="ico" data-ico="settings"></span>
+          <span data-i18n="settings">Настройки</span>
+        </button>
+      </div>
+    </aside>
+    <div class="side-resizer" id="sideResizer" title="Resize"></div>
+
+    <main class="main">
+      <header class="top drag" id="titleBar">
+        <button type="button" class="icon-btn no-drag" id="btnToggleSide" title="Sidebar">
+          <span class="ico" data-ico="menu"></span>
+        </button>
+        <div class="top-brand no-drag-safe">
+          <strong id="appTitle">Chat-Agent</strong>
+          <span class="muted" id="appVersion">[0.1.6]</span>
+        </div>
+        <div class="top-spacer drag"></div>
+        <div class="top-actions no-drag">
+          <button type="button" class="btn btn-ghost" id="btnDockGrip" draggable="true">
+            <span class="ico" data-ico="dock"></span>
+            <span data-i18n="dockHint">Во вкладку</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btnToggleProposal">
+            <span class="ico" data-ico="panel"></span>
+            <span data-i18n="changes">Изменения</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="work" id="work">
+        <section class="chat">
+          <div class="messages" id="messages"></div>
+          <div class="empty" id="emptyState" hidden>
+            <div class="empty-card">
+              <strong data-i18n="emptyTitle">Новый чат</strong>
+              <p class="muted" data-i18n="emptyHint">Подтяните каталог и опишите задачу.</p>
+            </div>
+          </div>
+          <form class="composer" id="composer">
+            <textarea id="prompt" rows="3" data-i18n-placeholder="promptPh" placeholder=""></textarea>
+            <div class="composer-bar">
+              <button type="button" class="btn" id="btnLoadCtx" data-i18n="loadCatalog">Подгрузить каталог</button>
+              <select id="modelSelect" class="model-select" title="Model" aria-label="Model"></select>
+              <button type="submit" class="btn btn-primary" id="btnSend" data-i18n="send">Отправить</button>
+            </div>
+          </form>
+        </section>
+
+        <div class="proposal-resizer" id="proposalResizer" title="Resize"></div>
+        <section class="proposal" id="proposalPanel" aria-label="Changes">
+          <div class="proposal-head">
+            <strong data-i18n="changes">Изменения</strong>
+            <div class="row">
+              <button type="button" class="btn btn-primary" id="btnApply" disabled data-i18n="apply">Применить</button>
+              <button type="button" class="icon-btn" id="btnHideProposal" title="Hide">
+                <span class="ico" data-ico="panelHide"></span>
+              </button>
+            </div>
+          </div>
+          <pre id="proposalView" class="proposal-view muted" data-i18n="proposalEmpty">Пока пусто. Агент подготовит JSON proposal.</pre>
+          <div id="proposalErrors" class="danger"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <div class="modal-root" id="confirmModal" hidden>
+    <div class="modal-backdrop" id="confirmBackdrop"></div>
+    <div class="modal-card confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="confirmTitle" data-i18n="confirmTitle">Подтверждение</h2>
+        </div>
+        <button type="button" class="icon-btn" id="btnConfirmClose" aria-label="Close">
+          <span class="ico" data-ico="close"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnConfirmCancel" data-i18n="cancel">Отмена</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmOk" data-i18n="confirmOk">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-root" id="settingsModal" hidden>
+    <div class="modal-backdrop" id="settingsBackdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head drag">
+        <div>
+          <h2 id="settingsTitle" data-i18n="settings">Настройки</h2>
+          <p class="muted" data-i18n="settingsHint">Внешний вид, язык и доступ к ИИ</p>
+        </div>
+        <button type="button" class="icon-btn no-drag" id="btnCloseSettings" aria-label="Close">
+          <span class="ico" data-ico="close"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <section class="settings-section">
+          <h3 data-i18n="sectionAppearance">Внешний вид</h3>
+          <div class="settings-grid">
+            <label class="field"><span data-i18n="language">Язык</span>
+              <select id="locale">
+                <option value="ru">Русский</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="theme">Тема</span>
+              <select id="theme">
+                <option value="auto" data-i18n="themeAuto">Авто</option>
+                <option value="light" data-i18n="themeLight">Светлая</option>
+                <option value="dark" data-i18n="themeDark">Тёмная</option>
+                <option value="oled" data-i18n="themeOled">OLED</option>
+              </select>
+            </label>
+          </div>
+        </section>
+        <section class="settings-section">
+          <h3 data-i18n="sectionProvider">Провайдер ИИ</h3>
+          <div class="settings-grid">
+            <label class="field"><span data-i18n="provider">Провайдер</span>
+              <select id="provider"></select>
+            </label>
+            <label class="field">Base URL
+              <input id="baseUrl" placeholder="https://api.openai.com/v1" />
+            </label>
+            <label class="field span-2">API key
+              <input id="apiKey" type="password" autocomplete="off" />
+            </label>
+          </div>
+          <p class="muted settings-note" data-i18n="modelNote">Модель выбирается внизу чата и подтягивается из API провайдера.</p>
+        </section>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelSettings" data-i18n="close">Закрыть</button>
+        <button type="button" class="btn btn-primary" id="btnSaveSettings" data-i18n="save">Сохранить</button>
+        <span class="muted" id="settingsStatus"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

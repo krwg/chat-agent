@@ -1,0 +1,20 @@
+{
+  "id": "chat-agent",
+  "name": "Chat-Agent",
+  "version": "0.1.6",
+  "description": "AI chat for Metrika catalog and stock: create/edit items, categories, moves. Writes only after Apply.",
+  "author": "krwg",
+  "repository": "https://github.com/krwg/chat-agent",
+  "minAppVersion": "0.6.3",
+  "permissions": ["catalog.read", "catalog.propose", "net.fetch"],
+  "contributes": {
+    "ui": [
+      {
+        "id": "main",
+        "title": "Chat-Agent",
+        "entry": "ui/index.html"
+      }
+    ],
+    "placement": ["catalog", "system"]
+  }
+}

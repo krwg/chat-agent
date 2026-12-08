@@ -1,0 +1,109 @@
+:root, [data-theme='light'] {
+  --primary: #ffd83d;
+  --primary-dark: #9a7b00;
+  --surface: #f5f5f0;
+  --surface-muted: #ecece4;
+  --border: #cfcfc4;
+  --text: #2a2a2a;
+  --muted: #5a5a52;
+  --bg: #e8e8e0;
+  --titlebar-bg: #ffd83d;
+  --danger: #b71c1c;
+  --success: #2e7d32;
+  --radius: 2px;
+  --control-height: 32px;
+  --font: Roboto, "Segoe UI", Arial, sans-serif;
+  --side-width: 260px;
+  --proposal-width: 320px;
+}
+
+[data-theme='dark'] {
+  --primary: #e6c200;
+  --primary-dark: #ffd83d;
+  --surface: #2b2b28;
+  --surface-muted: #353530;
+  --border: #4a4a42;
+  --text: #f0f0e8;
+  --muted: #b8b8a8;
+  --bg: #22221e;
+  --titlebar-bg: #3a3a30;
+}
+
+[data-theme='oled'] {
+  --primary: #ffd83d;
+  --primary-dark: #e6c200;
+  --surface: #000000;
+  --surface-muted: #0a0a0a;
+  --border: #222218;
+  --text: #f0f0e8;
+  --muted: #a8a898;
+  --bg: #000000;
+  --titlebar-bg: #000000;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.btn {
+  height: var(--control-height);
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: #c9a820;
+  color: #2a2a2a;
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  height: var(--control-height);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  padding: 0 8px;
+}
+
+.field textarea {
+  height: auto;
+  min-height: 72px;
+  padding: 8px;
+  resize: vertical;
+}
+
+.muted { color: var(--muted); }
+.danger { color: var(--danger); }
+.ok { color: var(--success); }

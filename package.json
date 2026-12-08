@@ -1,0 +1,9 @@
+{
+  "name": "chat-agent",
+  "version": "0.1.6",
+  "private": true,
+  "description": "Metrika external processing: Chat Agent",
+  "scripts": {
+    "pack": "node scripts/pack-mep.mjs"
+  }
+}

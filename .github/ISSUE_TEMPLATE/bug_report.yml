@@ -1,0 +1,77 @@
+name: Bug report
+description: Something in Chat Agent does not work as expected
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Chat Agent. Please fill every section you can.
+        Security issues → [private advisory](https://github.com/krwg/chat-agent/security/advisories/new).
+        Host / Metrika bugs → [krwg/metrika](https://github.com/krwg/metrika/issues/new/choose).
+  - type: input
+    id: version
+    attributes:
+      label: Chat Agent version
+      description: From the UI `[version]` or plugin.json (e.g. 0.1.6).
+      placeholder: 0.1.6
+    validations:
+      required: true
+  - type: input
+    id: metrika
+    attributes:
+      label: Metrika version
+      description: From About / installer (e.g. 0.6.3).
+      placeholder: 0.6.3
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS
+      description: Windows build (e.g. Windows 11 24H2).
+      placeholder: Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps from a known Metrika / processing state.
+      placeholder: |
+        1. Open Chat-Agent…
+        2. Load catalog…
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Chat / streaming / thinking
+        - Providers / models / API key
+        - Proposal / Changes / Apply
+        - Dock / theme / locale
+        - Install / update (.mep)
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: Optional. No API keys, tokens, or full catalog dumps.
